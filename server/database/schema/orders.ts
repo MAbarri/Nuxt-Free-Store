@@ -43,6 +43,11 @@ export const orders = sqliteTable('orders', {
   trackingReference: text('tracking_reference'),
   internalNotes: text('internal_notes'),
 
+  // Soft-archive: hides test/bad orders from the default admin list and all
+  // dashboard/revenue/customer stats, without deleting them or touching
+  // their status/stock. Null = active (the default); reversible via unarchive.
+  archivedAt: integer('archived_at', { mode: 'timestamp' }),
+
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
   updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
 }, table => ([
@@ -51,6 +56,7 @@ export const orders = sqliteTable('orders', {
   index('orders_status_idx').on(table.status),
   index('orders_created_at_idx').on(table.createdAt),
   index('orders_customer_phone_idx').on(table.customerPhone),
+  index('orders_archived_at_idx').on(table.archivedAt),
 ]))
 
 export const orderItems = sqliteTable('order_items', {

@@ -128,11 +128,11 @@ async function addAllCompanionsToCart() {
             <UIcon name="i-lucide-image" class="size-10" />
           </div>
         </div>
-        <div v-if="product.images.length > 1" class="mt-3 flex gap-2">
+        <div v-if="product.images.length > 1" class="thumb-scroll mt-3 flex snap-x snap-mandatory gap-2 overflow-x-auto">
           <button
             v-for="(image, i) in product.images" :key="image.id"
             type="button"
-            class="size-16 overflow-hidden rounded-md border bg-stone-100"
+            class="aspect-square w-[calc((100%-0.75rem)/4)] shrink-0 snap-start overflow-hidden rounded-md border bg-stone-100"
             :class="i === activeImage ? 'border-stone-900' : 'border-stone-200'"
             @click="gallery.goTo(i)"
           >

@@ -18,6 +18,7 @@ const year = new Date().getFullYear()
           <p class="mt-2">
             {{ tagline }}
           </p>
+          <SocialLinks class="mt-4" />
         </div>
         <div>
           <p class="font-medium text-stone-900">{{ t('footer.shopHeading') }}</p>

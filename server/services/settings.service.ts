@@ -39,6 +39,14 @@ const DEFAULTS = {
     { icon: '↗', label: 'Livraison partout au Maroc' },
     { icon: '↺', label: 'Échange selon conditions' },
   ] as Array<{ icon?: string, label: string }>,
+  // Public-facing social profile URLs — shown as icon links on the
+  // storefront (product landing pages + footer). All optional; a null/unset
+  // link simply doesn't render its icon.
+  socialLinks: {
+    instagram: null as string | null,
+    facebook: null as string | null,
+    tiktok: null as string | null,
+  },
   analytics: {
     // Public-safe tracking ids, shown in the storefront's HTML either way —
     // fine to store alongside the rest of the settings. The Facebook

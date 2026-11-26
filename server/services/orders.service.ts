@@ -85,4 +85,23 @@ export const ordersService = {
     await ordersRepository.update(event, id, { trackingReference: trackingReference || null })
     return this.getDetail(event, id)
   },
+
+  /**
+   * Soft-archive — hides the order from the default admin list and all
+   * dashboard/revenue/customer stats (meant for clearing out test/bad
+   * orders), without touching its status or stock. Fully reversible.
+   */
+  async archive(event: H3Event, id: string) {
+    const order = await ordersRepository.findById(event, id)
+    if (!order) throw createError({ statusCode: 404, statusMessage: 'Order not found' })
+    await ordersRepository.update(event, id, { archivedAt: new Date() })
+    return this.getDetail(event, id)
+  },
+
+  async unarchive(event: H3Event, id: string) {
+    const order = await ordersRepository.findById(event, id)
+    if (!order) throw createError({ statusCode: 404, statusMessage: 'Order not found' })
+    await ordersRepository.update(event, id, { archivedAt: null })
+    return this.getDetail(event, id)
+  },
 }

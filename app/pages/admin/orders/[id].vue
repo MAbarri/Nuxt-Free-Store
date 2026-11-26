@@ -24,6 +24,7 @@ interface OrderDetail {
   trackingReference: string | null
   internalNotes: string | null
   createdAt: string
+  archivedAt: string | null
   items: OrderItem[]
   history: StatusHistoryEntry[]
 }
@@ -160,6 +161,25 @@ async function cancelOrder() {
   }
 }
 
+const archiving = ref(false)
+async function toggleArchive() {
+  if (!order.value) return
+  const willArchive = !order.value.archivedAt
+  if (willArchive && !confirm('Archive this order? It will be hidden from the main orders list and dashboard stats, but can be unarchived anytime.')) return
+  archiving.value = true
+  try {
+    await apiFetch(`/api/admin/orders/${orderId}/${willArchive ? 'archive' : 'unarchive'}`, { method: 'POST', body: {} })
+    toast.add({ title: willArchive ? 'Order archived' : 'Order unarchived', color: 'success' })
+    await load()
+  }
+  catch (e) {
+    toast.add({ title: 'Failed to update order', description: apiErrorMessage(e), color: 'error' })
+  }
+  finally {
+    archiving.value = false
+  }
+}
+
 // Deterministic (not AI-generated) WhatsApp confirmation message — a
 // confirmation must be factually exact every time, never at risk of
 // drifting/hallucinating like an AI-generated message could.
@@ -205,6 +225,7 @@ onMounted(load)
       </div>
       <div class="flex items-center gap-2">
         <UBadge :color="statusColor[order.status] ?? 'neutral'" variant="subtle">{{ order.status.replace('_', ' ') }}</UBadge>
+        <UBadge v-if="order.archivedAt" color="neutral" variant="outline">Archived</UBadge>
         <UButton
           v-if="whatsappUrl"
           size="sm" variant="solid" color="success" icon="i-simple-icons-whatsapp"
@@ -218,6 +239,13 @@ onMounted(load)
           @click="cancelOrder"
         >
           Cancel order
+        </UButton>
+        <UButton
+          size="sm" variant="soft" :color="order.archivedAt ? 'primary' : 'neutral'"
+          :loading="archiving"
+          @click="toggleArchive"
+        >
+          {{ order.archivedAt ? 'Unarchive order' : 'Archive order' }}
         </UButton>
       </div>
     </div>

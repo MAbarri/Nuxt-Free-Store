@@ -18,6 +18,7 @@ export const orderListQuerySchema = z.object({
   status: z.enum(orderStatusValues).optional(),
   dateFrom: z.coerce.date().optional(),
   dateTo: z.coerce.date().optional(),
+  archived: z.enum(['active', 'archived', 'all']).optional(),
   page: z.coerce.number().int().positive().optional(),
   pageSize: z.coerce.number().int().positive().optional(),
 })

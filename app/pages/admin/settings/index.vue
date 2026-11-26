@@ -5,6 +5,7 @@ interface Hero { title: string, subtitle: string, imageUrl: string | null, mobil
 interface Promo { title: string, subtitle: string }
 interface TrustBadge { icon?: string, label: string }
 interface Analytics { gaMeasurementId: string | null, gtmContainerId: string | null, clarityProjectId: string | null, fbPixelId: string | null, fbConversionsApiEnabled: boolean }
+interface SocialLinks { instagram: string | null, facebook: string | null, tiktok: string | null }
 interface SettingsTranslation {
   tagline?: string | null
   announcementBar?: string | null
@@ -25,6 +26,7 @@ interface Settings {
   promo: Promo
   trustBadges: TrustBadge[]
   analytics: Analytics
+  socialLinks: SocialLinks
   translations?: Partial<Record<'en' | 'ar', SettingsTranslation | null>>
 }
 
@@ -48,6 +50,7 @@ const form = reactive({
   promo: { title: '', subtitle: '' },
   trustBadges: [] as TrustBadge[],
   analytics: { gaMeasurementId: null, gtmContainerId: null, clarityProjectId: null, fbPixelId: null, fbConversionsApiEnabled: false } as Analytics,
+  socialLinks: { instagram: null, facebook: null, tiktok: null } as SocialLinks,
 })
 
 // --- Translations (English/Arabic — French is the form above) ---
@@ -103,6 +106,7 @@ async function load() {
     form.promo = { ...settings.promo }
     form.trustBadges = settings.trustBadges.map(b => ({ ...b }))
     form.analytics = { ...settings.analytics }
+    form.socialLinks = { ...settings.socialLinks }
 
     applyTranslationToForm('en', settings.translations?.en)
     applyTranslationToForm('ar', settings.translations?.ar)
@@ -138,6 +142,11 @@ async function save() {
           clarityProjectId: form.analytics.clarityProjectId?.trim() || null,
           fbPixelId: form.analytics.fbPixelId?.trim() || null,
           fbConversionsApiEnabled: form.analytics.fbConversionsApiEnabled,
+        },
+        socialLinks: {
+          instagram: form.socialLinks.instagram?.trim() || null,
+          facebook: form.socialLinks.facebook?.trim() || null,
+          tiktok: form.socialLinks.tiktok?.trim() || null,
         },
       },
     })
@@ -458,6 +467,24 @@ onMounted(load)
             description="Sends a Purchase event straight from our server for every order, in addition to the browser Pixel — more reliable since it isn't affected by ad blockers. Also requires the FB_CONVERSIONS_ACCESS_TOKEN secret to be set (see docs/DEPLOYMENT.md); it quietly does nothing until that's configured, even if enabled here."
           />
         </UFormField>
+      </UCard>
+
+      <UCard class="lg:col-span-2">
+        <template #header><p class="font-medium">Social media</p></template>
+        <p class="text-sm text-stone-500">
+          Shown as icon links on product landing pages and in the site footer. Leave a field empty to hide that icon.
+        </p>
+        <div class="mt-4 grid gap-4 md:grid-cols-3">
+          <UFormField label="Instagram" description="Full profile URL, e.g. https://instagram.com/yourstore">
+            <UInput v-model="form.socialLinks.instagram" placeholder="https://instagram.com/…" class="w-full" />
+          </UFormField>
+          <UFormField label="Facebook" description="Full page URL, e.g. https://facebook.com/yourstore">
+            <UInput v-model="form.socialLinks.facebook" placeholder="https://facebook.com/…" class="w-full" />
+          </UFormField>
+          <UFormField label="TikTok" description="Full profile URL, e.g. https://tiktok.com/@yourstore">
+            <UInput v-model="form.socialLinks.tiktok" placeholder="https://tiktok.com/@…" class="w-full" />
+          </UFormField>
+        </div>
       </UCard>
 
       <UCard class="lg:col-span-2">

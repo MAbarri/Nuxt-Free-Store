@@ -19,6 +19,12 @@ const trustBadgeSchema = z.object({
   label: z.string().trim().min(1),
 })
 
+const socialLinksSchema = z.object({
+  instagram: z.string().trim().url().max(300).nullable().optional(),
+  facebook: z.string().trim().url().max(300).nullable().optional(),
+  tiktok: z.string().trim().url().max(300).nullable().optional(),
+})
+
 const analyticsSchema = z.object({
   gaMeasurementId: z.string().trim().min(1).max(40).nullable().optional(),
   gtmContainerId: z.string().trim().min(1).max(40).nullable().optional(),
@@ -40,4 +46,5 @@ export const settingsUpdateSchema = z.object({
   trustBadges: z.array(trustBadgeSchema).max(6).optional(),
   announcementBar: z.string().trim().max(200).nullable().optional(),
   analytics: analyticsSchema.optional(),
+  socialLinks: socialLinksSchema.optional(),
 })

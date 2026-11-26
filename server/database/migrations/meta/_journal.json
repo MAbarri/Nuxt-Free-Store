@@ -64,6 +64,13 @@
       "when": 1794696795684,
       "tag": "0008_greedy_mojo",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1795733756467,
+      "tag": "0009_blue_lady_mastermind",
+      "breakpoints": true
     }
   ]
 }

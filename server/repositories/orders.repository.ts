@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, like, lte, or, sql } from 'drizzle-orm'
+import { and, desc, eq, gte, isNotNull, isNull, like, lte, or, sql } from 'drizzle-orm'
 import type { H3Event } from 'h3'
 import { orders, orderItems, orderStatusHistory } from '../database/schema'
 import { useDb } from '../utils/db'
@@ -126,6 +126,10 @@ export const ordersRepository = {
     if (filters.status) conditions.push(eq(orders.status, filters.status))
     if (filters.dateFrom) conditions.push(gte(orders.createdAt, filters.dateFrom))
     if (filters.dateTo) conditions.push(lte(orders.createdAt, filters.dateTo))
+    // 'active' (default) hides archived test/bad orders from the main list;
+    // 'archived' shows only those; 'all' applies no filter either way.
+    if (!filters.archived || filters.archived === 'active') conditions.push(isNull(orders.archivedAt))
+    else if (filters.archived === 'archived') conditions.push(isNotNull(orders.archivedAt))
 
     const where = conditions.length ? and(...conditions) : undefined
 
@@ -145,6 +149,7 @@ export const ordersRepository = {
     paymentStatus: typeof orders.$inferSelect['paymentStatus']
     internalNotes: string | null
     trackingReference: string | null
+    archivedAt: Date | null
   }>) {
     const db = useDb(event)
     await db.update(orders).set({ ...fields, updatedAt: new Date() }).where(eq(orders.id, id))
@@ -175,6 +180,7 @@ export interface OrderListFilters {
   status?: typeof orders.$inferSelect['status']
   dateFrom?: Date
   dateTo?: Date
+  archived?: 'active' | 'archived' | 'all'
   page?: number
   pageSize?: number
 }

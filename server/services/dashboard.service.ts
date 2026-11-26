@@ -1,4 +1,4 @@
-import { desc, eq, inArray, notInArray, sql } from 'drizzle-orm'
+import { and, desc, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm'
 import type { H3Event } from 'h3'
 import { orders, orderItems } from '../database/schema'
 import { useDb } from '../utils/db'
@@ -12,6 +12,8 @@ const IN_PROGRESS_STATUSES = ['pending_confirmation', 'confirmed', 'processing',
 export const dashboardService = {
   async overview(event: H3Event) {
     const db = useDb(event)
+    // Archived (soft-deleted test/bad) orders never count toward dashboard stats.
+    const notArchived = isNull(orders.archivedAt)
 
     const [
       [{ totalOrders }],
@@ -20,15 +22,15 @@ export const dashboardService = {
       [{ awaitingConfirmation }],
       [{ deliveredOrders }],
     ] = await Promise.all([
-      db.select({ totalOrders: sql<number>`count(*)` }).from(orders),
+      db.select({ totalOrders: sql<number>`count(*)` }).from(orders).where(notArchived),
       db.select({ totalRevenue: sql<number>`COALESCE(SUM(${orders.total}), 0)` })
-        .from(orders).where(notInArray(orders.status, REVENUE_EXCLUDED_STATUSES)),
+        .from(orders).where(and(notArchived, notInArray(orders.status, REVENUE_EXCLUDED_STATUSES))),
       db.select({ pendingOrders: sql<number>`count(*)` })
-        .from(orders).where(inArray(orders.status, IN_PROGRESS_STATUSES)),
+        .from(orders).where(and(notArchived, inArray(orders.status, IN_PROGRESS_STATUSES))),
       db.select({ awaitingConfirmation: sql<number>`count(*)` })
-        .from(orders).where(eq(orders.status, 'pending_confirmation')),
+        .from(orders).where(and(notArchived, eq(orders.status, 'pending_confirmation'))),
       db.select({ deliveredOrders: sql<number>`count(*)` })
-        .from(orders).where(eq(orders.status, 'delivered')),
+        .from(orders).where(and(notArchived, eq(orders.status, 'delivered'))),
     ])
 
     const recentOrders = await db.select({
@@ -39,7 +41,7 @@ export const dashboardService = {
       status: orders.status,
       paymentStatus: orders.paymentStatus,
       createdAt: orders.createdAt,
-    }).from(orders).orderBy(desc(orders.createdAt)).limit(8)
+    }).from(orders).where(notArchived).orderBy(desc(orders.createdAt)).limit(8)
 
     const bestSellersRaw = await db.select({
       productId: orderItems.productId,
@@ -47,6 +49,8 @@ export const dashboardService = {
       quantitySold: sql<number>`SUM(${orderItems.quantity})`,
     })
       .from(orderItems)
+      .innerJoin(orders, eq(orders.id, orderItems.orderId))
+      .where(notArchived)
       .groupBy(orderItems.productId)
       .orderBy(desc(sql`SUM(${orderItems.quantity})`))
       .limit(5)

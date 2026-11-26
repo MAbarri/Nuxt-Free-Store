@@ -81,4 +81,14 @@
   .thumb-media {
     @apply relative overflow-hidden bg-stone-100;
   }
+
+  /* Horizontally scrollable thumbnail strips (product gallery previews):
+     hides the scrollbar so swipe/drag feels native rather than like an
+     overflowing table, while staying fully scrollable either way. */
+  .thumb-scroll {
+    scrollbar-width: none;
+  }
+  .thumb-scroll::-webkit-scrollbar {
+    display: none;
+  }
 }

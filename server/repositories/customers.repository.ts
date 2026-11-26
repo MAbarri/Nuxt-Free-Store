@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, like, or, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, like, or, sql } from 'drizzle-orm'
 import type { H3Event } from 'h3'
 import { customerProfiles, addresses, orders } from '../database/schema'
 import { useDb } from '../utils/db'
@@ -62,7 +62,7 @@ export const customersRepository = {
       totalSpent: sql<number>`COALESCE(SUM(${orders.total}), 0)`,
     })
       .from(orders)
-      .where(inArray(orders.customerProfileId, profileIds))
+      .where(and(inArray(orders.customerProfileId, profileIds), isNull(orders.archivedAt)))
       .groupBy(orders.customerProfileId)
 
     const totalsByProfile = new Map(totals.map(t => [t.customerProfileId, t]))
@@ -155,7 +155,7 @@ export const customersRepository = {
   async listOrders(event: H3Event, profileId: string) {
     const db = useDb(event)
     return db.select().from(orders)
-      .where(eq(orders.customerProfileId, profileId))
+      .where(and(eq(orders.customerProfileId, profileId), isNull(orders.archivedAt)))
       .orderBy(desc(orders.createdAt))
   },
 
@@ -164,7 +164,7 @@ export const customersRepository = {
     const [row] = await db.select({
       totalOrders: sql<number>`count(*)`,
       totalSpent: sql<number>`COALESCE(SUM(${orders.total}), 0)`,
-    }).from(orders).where(eq(orders.customerProfileId, profileId))
+    }).from(orders).where(and(eq(orders.customerProfileId, profileId), isNull(orders.archivedAt)))
     return { totalOrders: Number(row?.totalOrders ?? 0), totalSpent: Number(row?.totalSpent ?? 0) }
   },
 
