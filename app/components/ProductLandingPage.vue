@@ -149,7 +149,7 @@ function scrollToOrderForm() {
       </button>
     </div>
 
-    <SocialLinks class="mt-6" />
+    <SocialLinks variant="section" class="mt-10" />
 
     <p v-if="product.categories[0]" class="mt-8 text-xs uppercase tracking-widest text-stone-500">
       {{ product.categories[0].name }}

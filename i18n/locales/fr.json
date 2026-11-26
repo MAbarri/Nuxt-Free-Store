@@ -128,7 +128,9 @@
     "orderNowShort": "Commander",
     "couldNotPlaceOrder": "Impossible de passer la commande",
     "quantityDiscountBadge": "Achetez {minQty}+ et économisez {percent}%",
-    "addCompanion": "Ajouter {name} (+{price})"
+    "addCompanion": "Ajouter {name} (+{price})",
+    "followUsHeading": "Retrouvez-nous sur les réseaux sociaux",
+    "followUsSubtitle": "Découvrez nos looks, nos coulisses et nos nouveautés sur Instagram, Facebook et TikTok."
   },
   "orderConfirmation": {
     "notFound": "Commande introuvable",

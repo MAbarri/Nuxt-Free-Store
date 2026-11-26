@@ -128,7 +128,9 @@
     "orderNowShort": "اطلب الآن",
     "couldNotPlaceOrder": "تعذر تأكيد الطلب",
     "quantityDiscountBadge": "اشترِ {minQty}+ ووفّر {percent}٪",
-    "addCompanion": "أضف {name} (+{price})"
+    "addCompanion": "أضف {name} (+{price})",
+    "followUsHeading": "تابعونا على وسائل التواصل الاجتماعي",
+    "followUsSubtitle": "اكتشفوا أحدث إطلالاتنا وما وراء الكواليس وأحدث المنتجات على إنستغرام وفيسبوك وتيك توك."
   },
   "orderConfirmation": {
     "notFound": "الطلب غير موجود",

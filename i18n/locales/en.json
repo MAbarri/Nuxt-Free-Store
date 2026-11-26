@@ -128,7 +128,9 @@
     "orderNowShort": "Order now",
     "couldNotPlaceOrder": "Could not place order",
     "quantityDiscountBadge": "Buy {minQty}+ and save {percent}%",
-    "addCompanion": "Add {name} (+{price})"
+    "addCompanion": "Add {name} (+{price})",
+    "followUsHeading": "Follow us on social media",
+    "followUsSubtitle": "Discover our latest looks, behind-the-scenes and new arrivals on Instagram, Facebook and TikTok."
   },
   "orderConfirmation": {
     "notFound": "Order not found",
