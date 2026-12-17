@@ -24,6 +24,24 @@ const form = reactive({
   deliveryInstructions: '',
 })
 
+// --- Remember delivery details across products/reloads (never live-synced
+// mid-edit — loaded once on mount, saved on every change). ---
+const { load: loadCustomerInfo, save: saveCustomerInfo } = useCustomerInfoStorage()
+onMounted(() => {
+  const saved = loadCustomerInfo()
+  form.fullName = saved.fullName ?? form.fullName
+  form.phone = saved.phone ?? form.phone
+  form.city = saved.city ?? form.city
+  form.addressLine = saved.addressLine ?? form.addressLine
+  form.deliveryInstructions = saved.deliveryInstructions ?? form.deliveryInstructions
+})
+watch(form, () => saveCustomerInfo({ ...form }), { deep: true })
+
+// --- Phone format validation (0XXXXXXXXX — 10 digits starting with 0) ---
+const phoneTouched = ref(false)
+const phoneValid = computed(() => isValidPhoneMA(form.phone))
+const phoneError = computed(() => (phoneTouched.value && !phoneValid.value ? t('landing.invalidPhone') : ''))
+
 const addCompanion = ref(false)
 const companion = computed(() => props.product?.upsells?.[0] ?? null)
 
@@ -35,8 +53,15 @@ const quantityDiscountPreview = computed(() => {
 const submitting = ref(false)
 const submitError = ref('')
 const { trackInitiateCheckout, trackPurchase } = useAnalytics()
+const outOfStock = useShakeToAttention()
 
 async function submitOrder() {
+  if (!inStock.value) {
+    outOfStock.trigger()
+    return
+  }
+  phoneTouched.value = true
+  if (!phoneValid.value) return
   if (!selectedVariant.value || !props.product) return
   submitting.value = true
   submitError.value = ''
@@ -85,6 +110,14 @@ onUnmounted(() => observer?.disconnect())
 
 function scrollToOrderForm() {
   orderFormEl.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+}
+
+function handleStickyCtaClick() {
+  if (!inStock.value) {
+    outOfStock.trigger()
+    return
+  }
+  scrollToOrderForm()
 }
 </script>
 
@@ -203,7 +236,7 @@ function scrollToOrderForm() {
 
     <div class="mt-6 flex items-center gap-3">
       <UInputNumber v-model="quantity" :min="1" :max="selectedVariant?.stock ?? 1" class="w-28" />
-      <p class="text-sm" :class="inStock ? 'text-green-700' : 'text-stone-400'">
+      <p :ref="(el) => { outOfStock.target.value = el as HTMLElement | null }" class="text-sm" :class="[inStock ? 'text-green-700' : 'font-semibold text-red-600', { 'animate-shake': outOfStock.shaking.value }]" @animationend="outOfStock.onAnimationEnd">
         <UIcon :name="inStock ? 'i-lucide-check-circle' : 'i-lucide-x-circle'" class="me-1 align-[-2px]" />
         {{ inStock ? t('landing.inStock', { count: selectedVariant?.stock }) : t('landing.outOfStock') }}
       </p>
@@ -236,8 +269,8 @@ function scrollToOrderForm() {
         <UFormField :label="t('landing.fullName')">
           <UInput v-model="form.fullName" required class="w-full" />
         </UFormField>
-        <UFormField :label="t('landing.phone')">
-          <UInput v-model="form.phone" required class="w-full" />
+        <UFormField :label="t('landing.phone')" :error="phoneError">
+          <UInput v-model="form.phone" required class="w-full" @blur="phoneTouched = true" />
         </UFormField>
         <UFormField :label="t('landing.city')">
           <UInput v-model="form.city" required class="w-full" />
@@ -249,7 +282,7 @@ function scrollToOrderForm() {
           <UTextarea v-model="form.deliveryInstructions" :rows="2" class="w-full" />
         </UFormField>
 
-        <UButton type="submit" size="xl" block :disabled="!inStock" :loading="submitting">
+        <UButton type="submit" size="xl" block :loading="submitting">
           {{ t('landing.orderNow') }}
         </UButton>
         <p v-if="submitError" class="text-center text-sm text-red-600">
@@ -308,7 +341,7 @@ function scrollToOrderForm() {
               {{ formatPrice(displayPrice) }}
             </p>
           </div>
-          <UButton size="lg" :disabled="!inStock" @click="scrollToOrderForm">
+          <UButton size="lg" @click="handleStickyCtaClick">
             {{ t('landing.orderNowShort') }}
           </UButton>
         </div>

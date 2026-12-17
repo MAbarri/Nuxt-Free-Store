@@ -25,12 +25,17 @@ const { selectedValues, attributeGroups, selectedVariant, displayPrice, inStock 
 
 const { addItem: addCartItem } = useCart()
 const { trackViewContent, trackAddToCart } = useAnalytics()
+const outOfStock = useShakeToAttention()
 
 watch(product, (p) => {
   if (p) trackViewContent({ id: p.id, name: p.name, value: displayPrice.value / 100 })
 }, { immediate: true })
 
 async function addToCart() {
+  if (!inStock.value) {
+    outOfStock.trigger()
+    return
+  }
   if (!selectedVariant.value || !product.value) return
   adding.value = true
   try {
@@ -193,7 +198,7 @@ async function addAllCompanionsToCart() {
           {{ t('product.sizeGuide') }}
         </button>
 
-        <p class="mt-4 text-sm" :class="inStock ? 'text-green-700' : 'text-stone-400'">
+        <p :ref="(el) => { outOfStock.target.value = el as HTMLElement | null }" class="mt-4 text-sm" :class="[inStock ? 'text-green-700' : 'font-semibold text-red-600', { 'animate-shake': outOfStock.shaking.value }]" @animationend="outOfStock.onAnimationEnd">
           <UIcon :name="inStock ? 'i-lucide-check-circle' : 'i-lucide-x-circle'" class="me-1 align-[-2px]" />
           {{ inStock ? t('product.inStock', { count: selectedVariant?.stock }) : t('product.outOfStock') }}
           <span v-if="selectedVariant" class="ms-2 text-stone-400">{{ t('common.sku') }}: {{ selectedVariant.sku }}</span>
@@ -201,7 +206,7 @@ async function addAllCompanionsToCart() {
 
         <div class="mt-6 flex items-center gap-3">
           <UInputNumber v-model="quantity" :min="1" :max="selectedVariant?.stock ?? 1" class="w-28" />
-          <UButton size="xl" :disabled="!inStock" :loading="adding" class="grow" @click="addToCart">
+          <UButton size="xl" :loading="adding" class="grow" @click="addToCart">
             {{ t('product.addToCart') }}
           </UButton>
         </div>

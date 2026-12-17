@@ -63,7 +63,8 @@
     "cashNote": "Pay with cash when your order arrives. No card required.",
     "orderSummary": "Order summary",
     "enterCity": "Enter city",
-    "couldNotPlaceOrder": "Could not place order"
+    "couldNotPlaceOrder": "Could not place order",
+    "invalidPhone": "Phone number must start with 0 and contain 10 digits (e.g. 0612345678)."
   },
   "wishlist": {
     "title": "Your wishlist",
@@ -130,7 +131,8 @@
     "quantityDiscountBadge": "Buy {minQty}+ and save {percent}%",
     "addCompanion": "Add {name} (+{price})",
     "followUsHeading": "Follow us on social media",
-    "followUsSubtitle": "Discover our latest looks, behind-the-scenes and new arrivals on Instagram, Facebook and TikTok."
+    "followUsSubtitle": "Discover our latest looks, behind-the-scenes and new arrivals on Instagram, Facebook and TikTok.",
+    "invalidPhone": "Phone number must start with 0 and contain 10 digits (e.g. 0612345678)."
   },
   "orderConfirmation": {
     "notFound": "Order not found",

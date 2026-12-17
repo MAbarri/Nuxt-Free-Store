@@ -32,3 +32,13 @@ export function toInternationalDigitsMA(raw: string): string {
   if (/^212\d{9}$/.test(digits)) return digits
   return digits
 }
+
+/**
+ * Form-level format check for the phone fields on checkout/order forms:
+ * starts with 0, 10 digits total (e.g. `0612345678`). Deliberately simpler
+ * than `normalizePhoneMA`'s broader best-effort parsing above — this is what
+ * we ask the customer to type, not what we accept from arbitrary input.
+ */
+export function isValidPhoneMA(raw: string): boolean {
+  return /^0\d{9}$/.test((raw ?? '').trim())
+}

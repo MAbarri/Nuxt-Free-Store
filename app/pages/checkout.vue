@@ -24,6 +24,25 @@ const form = reactive({
   deliveryInstructions: '',
 })
 
+// --- Remember delivery details across products/reloads (never live-synced
+// mid-edit — loaded once on mount, saved on every change). ---
+const { load: loadCustomerInfo, save: saveCustomerInfo } = useCustomerInfoStorage()
+onMounted(() => {
+  const saved = loadCustomerInfo()
+  form.fullName = saved.fullName ?? form.fullName
+  form.phone = saved.phone ?? form.phone
+  form.email = saved.email ?? form.email
+  form.city = saved.city ?? form.city
+  form.addressLine = saved.addressLine ?? form.addressLine
+  form.deliveryInstructions = saved.deliveryInstructions ?? form.deliveryInstructions
+})
+watch(form, () => saveCustomerInfo({ ...form }), { deep: true })
+
+// --- Phone format validation (0XXXXXXXXX — 10 digits starting with 0) ---
+const phoneTouched = ref(false)
+const phoneValid = computed(() => isValidPhoneMA(form.phone))
+const phoneError = computed(() => (phoneTouched.value && !phoneValid.value ? t('checkout.invalidPhone') : ''))
+
 const quote = ref<{ subtotal: number, shippingFee: number, total: number, freeShippingApplied: boolean } | null>(null)
 const quoteError = ref('')
 const quoting = ref(false)
@@ -57,6 +76,8 @@ const submitting = ref(false)
 const submitError = ref('')
 
 async function submit() {
+  phoneTouched.value = true
+  if (!phoneValid.value) return
   submitting.value = true
   submitError.value = ''
   try {
@@ -108,8 +129,8 @@ async function submit() {
           <UFormField :label="t('checkout.fullName')" class="sm:col-span-2">
             <UInput v-model="form.fullName" required class="w-full" />
           </UFormField>
-          <UFormField :label="t('checkout.phone')">
-            <UInput v-model="form.phone" required class="w-full" />
+          <UFormField :label="t('checkout.phone')" :error="phoneError">
+            <UInput v-model="form.phone" required class="w-full" @blur="phoneTouched = true" />
           </UFormField>
           <UFormField :label="t('checkout.emailOptional')">
             <UInput v-model="form.email" type="email" class="w-full" />

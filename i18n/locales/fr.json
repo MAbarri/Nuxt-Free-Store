@@ -63,7 +63,8 @@
     "cashNote": "Payez en espèces à la réception de votre commande. Aucune carte requise.",
     "orderSummary": "Résumé de la commande",
     "enterCity": "Saisissez une ville",
-    "couldNotPlaceOrder": "Impossible de passer la commande"
+    "couldNotPlaceOrder": "Impossible de passer la commande",
+    "invalidPhone": "Le numéro doit commencer par 0 et contenir 10 chiffres (ex. 0612345678)."
   },
   "wishlist": {
     "title": "Votre liste de souhaits",
@@ -130,7 +131,8 @@
     "quantityDiscountBadge": "Achetez {minQty}+ et économisez {percent}%",
     "addCompanion": "Ajouter {name} (+{price})",
     "followUsHeading": "Retrouvez-nous sur les réseaux sociaux",
-    "followUsSubtitle": "Découvrez nos looks, nos coulisses et nos nouveautés sur Instagram, Facebook et TikTok."
+    "followUsSubtitle": "Découvrez nos looks, nos coulisses et nos nouveautés sur Instagram, Facebook et TikTok.",
+    "invalidPhone": "Le numéro doit commencer par 0 et contenir 10 chiffres (ex. 0612345678)."
   },
   "orderConfirmation": {
     "notFound": "Commande introuvable",
