@@ -6,6 +6,18 @@ export default defineNuxtConfig({
     compatibilityVersion: 4,
   },
 
+  experimental: {
+    // Nuxt's default "entry import map" (an `<script type="importmap">` that
+    // resolves a `#entry` specifier) isn't supported by older in-app browsers
+    // — confirmed in production: Instagram's in-app browser on an older iOS
+    // Safari engine threw "Module specifier, '#entry' does not start with…"
+    // and the page never loaded. Customers share product links through
+    // exactly these in-app browsers (Instagram/Facebook/TikTok), so we trade
+    // away this build-cache optimization for compatibility.
+    // https://github.com/nuxt/nuxt/issues/33225
+    entryImportMap: false,
+  },
+
   modules: ['@nuxt/ui', '@nuxtjs/i18n', '@nuxt/fonts'],
 
   ui: {
